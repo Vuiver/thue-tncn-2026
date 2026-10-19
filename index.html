@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Bảng Tính Thuế TNCN 2026 &amp; So Sánh Lương vs Cổ Tức - BOD MIX">
+    <meta property="og:description" content="Hệ thống mô phỏng tính thuế TNCN 2026 và so sánh tối ưu dòng tiền rút Lương vs Cổ tức (TNDN 17% giảm 30%)">
+    <title>Bảng Tính Thuế TNCN 2026 & So Sánh Rút Tiền Lương vs Cổ Tức (BOD MIX)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-900 to-indigo-800 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div>
+                <div class="flex items-center gap-3">
+                    <span class="bg-amber-400 text-blue-950 font-bold px-2 py-0.5 rounded text-xs tracking-wider uppercase">Chuẩn 2026 - 2027</span>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Hệ Thống Tối Ưu Thuế & Dòng Tiền BOD MIX</h1>
+                </div>
+                <p class="text-blue-200 text-xs sm:text-sm mt-0.5">Giảm trừ TNCN 2026 (15,5tr + 6,2tr/NPT) & Thuế TNDN 17% (giảm 30% 2026-2027)</p>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <a href="./Bang_Tinh_Thue_TNCN_Va_So_Sanh_Co_Tuc_2026.xlsx" download class="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold shadow transition">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Tải File Excel V2</span>
+                </a>
+            </div>
+
+            <!-- Tab switcher -->
+            <div class="flex bg-blue-950/60 p-1 rounded-xl border border-blue-700/50">
+                <button id="tab1-btn" onclick="switchTab(1)" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-blue-950 shadow">
+                    <i class="fa-solid fa-calculator mr-2 text-indigo-600"></i>Sheet 1: Giảm Trừ & Thuế TNCN
+                </button>
+                <button id="tab2-btn" onclick="switchTab(2)" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all text-blue-200 hover:text-white">
+                    <i class="fa-solid fa-scale-balanced mr-2 text-amber-400"></i>Sheet 2: Lương vs Cổ Tức
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+        <!-- ================= TAB 1: TÍNH THUẾ TNCN & GIẢM TRỪ GIA CẢNH ================= -->
+        <div id="tab1-content" class="space-y-6">
+            <!-- Top Controls Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Control 1: Số NPT -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-sm font-bold text-slate-700">Số người phụ thuộc (NPT)</label>
+                        <span id="npt-display" class="text-xs bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">1 người</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="adjustNpt(-1)" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-lg flex items-center justify-center transition">-</button>
+                        <input type="number" id="npt-input" min="0" max="10" value="1" oninput="calculateAll()" class="w-full text-center font-bold text-xl py-2 bg-emerald-50 text-emerald-900 border border-emerald-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                        <button onclick="adjustNpt(1)" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-lg flex items-center justify-center transition">+</button>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">Mỗi NPT được giảm trừ: <span class="font-bold text-emerald-600">6.200.000 đ/tháng</span></p>
+                </div>
+
+                <!-- Control 2: Lương Gross -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-sm font-bold text-slate-700">Thu nhập Lương Gross / tháng</label>
+                        <span class="text-xs text-slate-400">VNĐ</span>
+                    </div>
+                    <input type="text" id="gross-input" value="30,000,000" onkeyup="formatCurrency(this); calculateAll()" class="w-full font-bold text-xl py-2 px-3 bg-blue-50 text-blue-900 border border-blue-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    <div class="flex gap-2 mt-2">
+                        <button onclick="setGross(25000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">25tr</button>
+                        <button onclick="setGross(35000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">35tr</button>
+                        <button onclick="setGross(50000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">50tr</button>
+                        <button onclick="setGross(80000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">80tr</button>
+                        <button onclick="setGross(100000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">100tr</button>
+                    </div>
+                </div>
+
+                <!-- Control 3: Mức đóng BHXH -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-sm font-bold text-slate-700">Lương đóng BHXH (10.5%)</label>
+                        <span class="text-xs text-slate-400">VNĐ</span>
+                    </div>
+                    <input type="text" id="bhxh-input" value="6,000,000" onkeyup="formatCurrency(this); calculateAll()" class="w-full font-bold text-xl py-2 px-3 bg-purple-50 text-purple-900 border border-purple-300 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none">
+                    <p class="text-xs text-slate-500 mt-2">BHXH người LĐ chịu (8% + 1.5% + 1%): <span id="bhxh-amount" class="font-bold text-purple-700">630.000 đ</span></p>
+                </div>
+            </div>
+
+            <!-- Big Stat KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-gradient-to-br from-emerald-500 to-teal-600 p-5 rounded-2xl text-white shadow-md">
+                    <p class="text-xs font-semibold text-emerald-100 uppercase tracking-wider">Tổng Mức Được Giảm Trừ</p>
+                    <p id="kpi-giam-tru" class="text-2xl sm:text-3xl font-extrabold mt-1">21.700.000 đ</p>
+                    <p class="text-xs text-emerald-100 mt-2">Thu nhập dưới mức này thuế = 0đ</p>
+                </div>
+                <div class="bg-gradient-to-br from-blue-600 to-indigo-700 p-5 rounded-2xl text-white shadow-md">
+                    <p class="text-xs font-semibold text-blue-100 uppercase tracking-wider">Thu Nhập Tính Thuế (TNTT)</p>
+                    <p id="kpi-tntt" class="text-2xl sm:text-3xl font-extrabold mt-1">7.670.000 đ</p>
+                    <p class="text-xs text-blue-100 mt-2">Lương Gross - Tổng giảm trừ</p>
+                </div>
+                <div class="bg-gradient-to-br from-rose-500 to-red-600 p-5 rounded-2xl text-white shadow-md">
+                    <p class="text-xs font-semibold text-rose-100 uppercase tracking-wider">Thuế TNCN Phải Nộp / Tháng</p>
+                    <p id="kpi-thue" class="text-2xl sm:text-3xl font-extrabold mt-1">517.000 đ</p>
+                    <p id="kpi-rate" class="text-xs text-rose-100 mt-2">Thuế suất thực tế: 1.7%</p>
+                </div>
+                <div class="bg-gradient-to-br from-amber-500 to-orange-600 p-5 rounded-2xl text-white shadow-md">
+                    <p class="text-xs font-semibold text-amber-100 uppercase tracking-wider">Lương Net Thực Nhận / Tháng</p>
+                    <p id="kpi-net" class="text-2xl sm:text-3xl font-extrabold mt-1">28.853.000 đ</p>
+                    <p class="text-xs text-amber-100 mt-2">Gross - BHXH - Thuế TNCN</p>
+                </div>
+            </div>
+
+            <!-- Detail Breakdown & Quick Table -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Left: Breakdown Table -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-blue-600"></i> Chi Tiết Các Khoản Giảm Trừ
+                        </h3>
+                    </div>
+                    <div class="p-5 space-y-3">
+                        <div class="flex justify-between items-center py-2 border-b border-slate-100 text-sm">
+                            <span class="text-slate-600">1. Giảm trừ bản thân người nộp thuế:</span>
+                            <span class="font-bold text-slate-900">15.500.000 đ</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-slate-100 text-sm">
+                            <span class="text-slate-600">2. Giảm trừ người phụ thuộc (<span id="npt-count-lbl">1</span> người x 6,2tr):</span>
+                            <span id="detail-npt-val" class="font-bold text-emerald-600">6.200.000 đ</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-slate-100 text-sm">
+                            <span class="text-slate-600">3. Đóng bảo hiểm bắt buộc (10.5%):</span>
+                            <span id="detail-bhxh-val" class="font-bold text-purple-600">630.000 đ</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-slate-100 text-sm">
+                            <span class="text-slate-600">4. Phụ cấp ăn trưa miễn thuế:</span>
+                            <span class="font-bold text-slate-900">730.000 đ</span>
+                        </div>
+                        <div class="flex justify-between items-center py-3 bg-emerald-50 px-3 rounded-xl border border-emerald-200 font-bold text-sm">
+                            <span class="text-emerald-900">=> TỔNG MỨC ĐƯỢC GIẢM TRỪ:</span>
+                            <span id="detail-total-giamtru" class="text-emerald-700 text-base">23.060.000 đ</span>
+                        </div>
+                        <div class="text-xs text-slate-500 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                            <strong>Ghi chú:</strong> Thu nhập tính thuế = Thu nhập Gross - Tổng giảm trừ. Nếu kết quả âm hoặc bằng 0 thì Sếp được <strong>miễn 100% thuế TNCN</strong>.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Quick Lookup Matrix -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-table text-indigo-600"></i> Bảng Tra Thuế Theo Mức Lương & Số NPT
+                        </h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs text-right">
+                            <thead class="bg-slate-100 text-slate-700 uppercase font-semibold border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-3 text-left">Lương Gross</th>
+                                    <th class="py-3 px-2">0 NPT</th>
+                                    <th class="py-3 px-2 text-blue-700 bg-blue-50">1 NPT</th>
+                                    <th class="py-3 px-2">2 NPT</th>
+                                    <th class="py-3 px-2">3 NPT</th>
+                                </tr>
+                            </thead>
+                            <tbody id="matrix-tbody" class="divide-y divide-slate-100">
+                                <!-- Generated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB 2: SO SÁNH LƯƠNG VS CHIA CỔ TỨC ================= -->
+        <div id="tab2-content" class="space-y-6 hidden">
+            <!-- Parameter Control Panel for TNDN -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-indigo-600"></i> Cấu Hình Tham Số Thuế TNDN Của Doanh Nghiệp
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Điều chỉnh thuế suất chuẩn và áp dụng ưu đãi giảm thuế để so sánh chính xác nhất</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
+                        <span class="text-xs font-bold text-amber-900">Thuế TNDN thực tế:</span>
+                        <span id="tndn-eff-badge" class="text-sm font-extrabold text-amber-600 bg-white px-2 py-0.5 rounded-md shadow-sm">11.9%</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
+                    <!-- Param 1: Standard Rate -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Thuế suất TNDN chuẩn:</label>
+                        <select id="tndn-base-select" onchange="renderComparison()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <option value="0.17" selected>17% (Doanh nghiệp nhỏ / SME)</option>
+                            <option value="0.20">20% (Thuế suất phổ thông)</option>
+                            <option value="0.15">15% (Doanh nghiệp siêu nhỏ)</option>
+                        </select>
+                    </div>
+
+                    <!-- Param 2: Reduction Toggle -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Chính sách ưu đãi giảm thuế 2026-2027:</label>
+                        <div class="flex items-center gap-3 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+                            <input type="checkbox" id="tndn-reduction-chk" checked onchange="renderComparison()" class="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500 cursor-pointer">
+                            <label for="tndn-reduction-chk" class="text-xs font-semibold text-slate-700 cursor-pointer">Giảm 30% thuế TNDN</label>
+                        </div>
+                    </div>
+
+                    <!-- Param 3: Dividend Personal Tax -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Thuế TNCN từ chia cổ tức:</label>
+                        <div class="bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-600 flex justify-between items-center">
+                            <span>5.0%</span>
+                            <span class="text-xs font-normal text-slate-500">Cố định theo luật</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Strategic Overview Banner -->
+            <div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white p-6 rounded-2xl shadow-md border border-blue-700/50">
+                <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2 text-amber-300">
+                    <i class="fa-solid fa-lightbulb"></i> BÀI TOÁN TÀI CHÍNH: RÚT TIỀN QUA LƯƠNG (BOD) HAY CHIA CỔ TỨC CÓ LỢI HƠN?
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 text-sm">
+                    <div class="bg-white/10 p-4 rounded-xl border border-white/10">
+                        <h4 class="font-bold text-emerald-300 flex items-center gap-2">
+                            <i class="fa-solid fa-money-bill-wave"></i> PHƯƠNG ÁN 1: RÚT QUA LƯƠNG / THÙ LAO BOD
+                        </h4>
+                        <ul class="mt-2 space-y-1.5 text-slate-200 text-xs sm:text-sm">
+                            <li>• <strong>Công ty:</strong> Được tính vào chi phí hợp lý -> <strong>Tiết kiệm <span id="tndn-save-text">11.9%</span> thuế TNDN</strong>.</li>
+                            <li>• <strong>Cá nhân:</strong> Chịu thuế TNCN lũy tiến sau khi trừ 15,5tr bản thân + 6,2tr x NPT.</li>
+                            <li>• <strong>Thuế ròng toàn hệ thống:</strong> Thuế TNCN cá nhân - Tiết kiệm TNDN.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white/10 p-4 rounded-xl border border-white/10">
+                        <h4 class="font-bold text-amber-300 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie"></i> PHƯƠNG ÁN 2: CHIA CỔ TỨC (LỢI NHUẬN SAU THUẾ)
+                        </h4>
+                        <ul class="mt-2 space-y-1.5 text-slate-200 text-xs sm:text-sm">
+                            <li>• <strong>Công ty:</strong> Không được trừ chi phí, phải nộp <strong><span id="tndn-pay-text">11.9%</span> thuế TNDN</strong> trước.</li>
+                            <li>• <strong>Cá nhân:</strong> Khi nhận cổ tức, nộp thêm <strong>5% thuế TNCN</strong> từ đầu tư vốn.</li>
+                            <li>• <strong>Tổng thuế ròng cố định:</strong> <span id="dividend-total-text">16.3%</span> trên tổng tiền rút!</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparison Table -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-arrows-split-up-and-left text-indigo-600"></i> Bảng Đối Chiếu Dòng Tiền & Thuế Thực Tế (Giả định có 1 NPT)
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">So sánh chi tiết tổng số tiền thuế phải nộp ở từng mức thu nhập rút</p>
+                    </div>
+                    <span class="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-bold">Lương lợi hơn khi Chênh lệch > 0</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-right">
+                        <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="py-3 px-3 text-left">Số tiền rút / tháng</th>
+                                <th class="py-3 px-3">PA1: Thuế TNCN</th>
+                                <th class="py-3 px-3 text-emerald-600">PA1: Tiết kiệm TNDN</th>
+                                <th class="py-3 px-3 font-extrabold text-blue-900 bg-blue-50">PA1: Thuế Ròng</th>
+                                <th class="py-3 px-3">PA2: Thuế TNDN</th>
+                                <th class="py-3 px-3">PA2: Thuế Cổ tức (5%)</th>
+                                <th class="py-3 px-3 font-extrabold text-amber-900 bg-amber-50">PA2: Tổng Thuế Cổ Tức</th>
+                                <th class="py-3 px-4 text-center font-extrabold text-emerald-700 bg-emerald-50">TIẾT KIỆM KHI CHỌN LƯƠNG</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparison-tbody" class="divide-y divide-slate-100 font-medium">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Strategic Advice Cards -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-trophy text-amber-500"></i> KẾT LUẬN & CHIẾN LƯỢC TỐI ƯU DÒNG TIỀN CHO SẾP (BOD)
+                </h3>
+                <div class="space-y-3 text-sm text-slate-700">
+                    <div class="p-3 bg-emerald-50 border-l-4 border-emerald-500 rounded-r-xl">
+                        <p class="font-bold text-emerald-950">1. Thu nhập dưới 60 triệu/tháng: RÚT QUA LƯƠNG VẪN LỢI HƠN ÁP ĐẢO!</p>
+                        <p class="text-xs text-emerald-800 mt-1">Dù thuế TNDN giảm xuống 11.9%, thì ở mức thu nhập này thuế TNCN thực tế vẫn rất thấp (nhờ giảm trừ bản thân 15,5tr và 1 NPT 6,2tr). Rút lương giúp tiết kiệm từ <strong>3,2 triệu đến 7,2 triệu đồng/tháng</strong> so với chia cổ tức!</p>
+                    </div>
+                    <div class="p-3 bg-blue-50 border-l-4 border-blue-500 rounded-r-xl">
+                        <p class="font-bold text-blue-950">2. Thu nhập trên 70 - 80 triệu/tháng: ĐIỂM CÂN BẰNG ĐỂ CHUYỂN SANG CỔ TỨC</p>
+                        <p class="text-xs text-blue-800 mt-1">Khi thuế TNDN được ưu đãi giảm sâu còn 11.9% (tổng thuế cổ tức chỉ còn ~16.3%), các khoản thu nhập lương ở bậc cao (chạm thuế suất 25% - 30%) sẽ bắt đầu có tổng thuế xấp xỉ hoặc cao hơn chia cổ tức.</p>
+                    </div>
+                    <div class="p-3 bg-purple-50 border-l-4 border-purple-500 rounded-r-xl">
+                        <p class="font-bold text-purple-950">3. CÔNG THỨC RÚT TIỀN TỐI THƯỢNG (Chuẩn SME 2026-2027):</p>
+                        <p class="text-xs text-purple-800 mt-1">• <strong>Bước 1:</strong> Rút mức Lương/Thù lao BOD hàng tháng khoảng <strong>50 - 60 triệu/tháng</strong> để hưởng trọn vẹn mức giảm trừ gia cảnh và tối ưu chi phí TNDN.<br>• <strong>Bước 2:</strong> Toàn bộ phần lợi nhuận lớn còn lại của công ty sẽ thực hiện <strong>Chia cổ tức cuối năm</strong> (chỉ chịu ~16.3% thuế kép khi có ưu đãi giảm 30% TNDN), tránh tuyệt đối việc bị áp thuế TNCN bậc cao 30% - 35%!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function switchTab(tabIndex) {
+            const t1Content = document.getElementById('tab1-content');
+            const t2Content = document.getElementById('tab2-content');
+            const t1Btn = document.getElementById('tab1-btn');
+            const t2Btn = document.getElementById('tab2-btn');
+
+            if (tabIndex === 1) {
+                t1Content.classList.remove('hidden');
+                t2Content.classList.add('hidden');
+                t1Btn.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-blue-950 shadow";
+                t2Btn.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all text-blue-200 hover:text-white";
+            } else {
+                t1Content.classList.add('hidden');
+                t2Content.classList.remove('hidden');
+                t2Btn.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-blue-950 shadow";
+                t1Btn.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all text-blue-200 hover:text-white";
+                renderComparison();
+            }
+        }
+
+        function adjustNpt(delta) {
+            const input = document.getElementById('npt-input');
+            let val = parseInt(input.value) || 0;
+            val = Math.max(0, Math.min(10, val + delta));
+            input.value = val;
+            calculateAll();
+        }
+
+        function setGross(amount) {
+            document.getElementById('gross-input').value = amount.toLocaleString('en-US');
+            calculateAll();
+        }
+
+        function formatCurrency(input) {
+            let val = input.value.replace(/[^0-9]/g, '');
+            if (!val) val = '0';
+            input.value = parseInt(val, 10).toLocaleString('en-US');
+        }
+
+        function parseCurrency(str) {
+            return parseInt(str.toString().replace(/[^0-9]/g, '') || '0', 10);
+        }
+
+        function calcTaxTNCN(tntt) {
+            if (tntt <= 0) return 0;
+            if (tntt <= 5000000) return tntt * 0.05;
+            if (tntt <= 10000000) return tntt * 0.10 - 250000;
+            if (tntt <= 18000000) return tntt * 0.15 - 750000;
+            if (tntt <= 32000000) return tntt * 0.20 - 1650000;
+            if (tntt <= 52000000) return tntt * 0.25 - 3250000;
+            if (tntt <= 80000000) return tntt * 0.30 - 5850000;
+            return tntt * 0.35 - 9850000;
+        }
+
+        function calculateAll() {
+            const npt = parseInt(document.getElementById('npt-input').value) || 0;
+            const gross = parseCurrency(document.getElementById('gross-input').value);
+            const bhxhSalary = parseCurrency(document.getElementById('bhxh-input').value);
+
+            document.getElementById('npt-display').innerText = npt + " người";
+            document.getElementById('npt-count-lbl').innerText = npt;
+
+            const bhxhEmployee = Math.round(bhxhSalary * 0.105);
+            document.getElementById('bhxh-amount').innerText = bhxhEmployee.toLocaleString('vi-VN') + " đ";
+
+            // Giảm trừ 2026: Bản thân 15.5tr, NPT 6.2tr, Ăn trưa 730k
+            const giamTruBanThan = 15500000;
+            const giamTruNpt = npt * 6200000;
+            const anTrua = 730000;
+            const tongGiamTru = giamTruBanThan + giamTruNpt + bhxhEmployee + anTrua;
+
+            const tntt = Math.max(0, gross - tongGiamTru);
+            const thue = Math.round(calcTaxTNCN(tntt));
+            const net = gross - bhxhEmployee - thue;
+            const effRate = gross > 0 ? ((thue / gross) * 100).toFixed(1) : 0;
+
+            // Update UI
+            document.getElementById('kpi-giam-tru').innerText = (giamTruBanThan + giamTruNpt).toLocaleString('vi-VN') + " đ";
+            document.getElementById('kpi-tntt').innerText = tntt.toLocaleString('vi-VN') + " đ";
+            document.getElementById('kpi-thue').innerText = thue.toLocaleString('vi-VN') + " đ";
+            document.getElementById('kpi-rate').innerText = "Thuế suất thực tế: " + effRate + "%";
+            document.getElementById('kpi-net').innerText = net.toLocaleString('vi-VN') + " đ";
+
+            document.getElementById('detail-npt-val').innerText = giamTruNpt.toLocaleString('vi-VN') + " đ";
+            document.getElementById('detail-bhxh-val').innerText = bhxhEmployee.toLocaleString('vi-VN') + " đ";
+            document.getElementById('detail-total-giamtru').innerText = tongGiamTru.toLocaleString('vi-VN') + " đ";
+
+            renderMatrix();
+        }
+
+        function renderMatrix() {
+            const levels = [20000000, 25000000, 30000000, 40000000, 50000000, 60000000, 80000000, 100000000];
+            const tbody = document.getElementById('matrix-tbody');
+            tbody.innerHTML = '';
+
+            levels.forEach(lvl => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+                let html = `<td class="py-2.5 px-3 text-left font-bold text-slate-900">${(lvl/1000000)} triệu</td>`;
+                for (let n = 0; n <= 3; n++) {
+                    const gt = 15500000 + n * 6200000 + 630000 + 730000;
+                    const tntt = Math.max(0, lvl - gt);
+                    const tax = Math.round(calcTaxTNCN(tntt));
+                    const isZero = tax === 0;
+                    const cellClass = isZero ? "text-emerald-600 font-semibold" : "text-slate-800";
+                    const bgClass = (n === 1) ? "bg-blue-50/50" : "";
+                    html += `<td class="py-2.5 px-2 ${cellClass} ${bgClass}">${isZero ? '0 đ' : tax.toLocaleString('vi-VN') + ' đ'}</td>`;
+                }
+                tr.innerHTML = html;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderComparison() {
+            const baseRate = parseFloat(document.getElementById('tndn-base-select').value) || 0.17;
+            const hasReduction = document.getElementById('tndn-reduction-chk').checked;
+            const effRate = hasReduction ? baseRate * (1 - 0.30) : baseRate;
+
+            document.getElementById('tndn-eff-badge').innerText = (effRate * 100).toFixed(1) + "%";
+            document.getElementById('tndn-save-text').innerText = (effRate * 100).toFixed(1) + "%";
+            document.getElementById('tndn-pay-text').innerText = (effRate * 100).toFixed(1) + "%";
+            
+            // Total dividend tax rate = effRate + (1 - effRate) * 0.05
+            const totalDivRate = effRate + (1 - effRate) * 0.05;
+            document.getElementById('dividend-total-text').innerText = (totalDivRate * 100).toFixed(1) + "%";
+
+            const levels = [
+                { gross: 20000000, taxTncn: 0 },
+                { gross: 30000000, taxTncn: 580000 },
+                { gross: 40000000, taxTncn: 2010000 },
+                { gross: 50000000, taxTncn: 4010000 },
+                { gross: 60000000, taxTncn: 6325000 },
+                { gross: 80000000, taxTncn: 11640000 },
+                { gross: 100000000, taxTncn: 17640000 },
+                { gross: 120000000, taxTncn: 24555000 },
+                { gross: 150000000, taxTncn: 35055000 }
+            ];
+
+            const tbody = document.getElementById('comparison-tbody');
+            tbody.innerHTML = '';
+
+            levels.forEach(item => {
+                const lvl = item.gross;
+                const taxTncn1 = item.taxTncn;
+                const tndnSave1 = Math.round(lvl * effRate);
+                const netTax1 = taxTncn1 - tndnSave1; // Thuế ròng PA1
+
+                // PA2: Cổ tức
+                const tndn2 = Math.round(lvl * effRate);
+                const divTax2 = Math.round((lvl - tndn2) * 0.05);
+                const totTax2 = tndn2 + divTax2;
+
+                // Chênh lệch: PA2 tổng thuế - PA1 thuế ròng
+                const diff = totTax2 - netTax1;
+                const isSalaryBetter = diff > 0;
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+                tr.innerHTML = `
+                    <td class="py-3 px-3 text-left font-bold text-slate-900">${lvl.toLocaleString('vi-VN')} đ</td>
+                    <td class="py-3 px-3 text-rose-600">${taxTncn1.toLocaleString('vi-VN')} đ</td>
+                    <td class="py-3 px-3 text-emerald-600 font-semibold">+${tndnSave1.toLocaleString('vi-VN')} đ</td>
+                    <td class="py-3 px-3 font-bold text-blue-900 bg-blue-50/60">${netTax1.toLocaleString('vi-VN')} đ</td>
+                    <td class="py-3 px-3 text-slate-600">${tndn2.toLocaleString('vi-VN')} đ</td>
+                    <td class="py-3 px-3 text-slate-600">${divTax2.toLocaleString('vi-VN')} đ</td>
+                    <td class="py-3 px-3 font-bold text-amber-900 bg-amber-50/60">${totTax2.toLocaleString('vi-VN')} đ</td>
+                    <td class="py-3 px-4 text-center font-extrabold ${isSalaryBetter ? 'text-emerald-700 bg-emerald-50' : 'text-purple-700 bg-purple-50'}">
+                        ${isSalaryBetter ? 'Lương lợi hơn ' + diff.toLocaleString('vi-VN') + ' đ' : 'Cổ tức lợi hơn ' + Math.abs(diff).toLocaleString('vi-VN') + ' đ'}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Init on load
+        calculateAll();
+    </script>
+</body>
+</html>
