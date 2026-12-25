@@ -102,6 +102,14 @@
                         <button type="button" onclick="setGross(100000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">100tr</button>
                     </div>
                     <p id="gross-equiv-hint" class="text-[11px] text-slate-400 mt-1.5">Tương đương tổng năm: 360.000.000 đ/năm</p>
+                    <div class="mt-3 pt-3 border-t border-slate-100">
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="other-income-input" class="text-xs font-bold text-slate-700">Thu nhập khác / năm <span class="font-normal text-slate-400">(Thưởng, thu ngoài)</span></label>
+                            <span class="text-[10px] font-semibold text-blue-600">VNĐ/năm</span>
+                        </div>
+                        <input type="text" id="other-income-input" value="0" onkeyup="formatCurrency(this); calculateAll()" class="w-full font-bold text-sm py-1.5 px-3 bg-sky-50 text-sky-900 border border-sky-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                        <p id="other-income-hint" class="text-[11px] text-slate-400 mt-1">Cộng vào tổng thu nhập: 0 đ/tháng</p>
+                    </div>
                 </div>
 
                 <!-- Control 3: Mức đóng BHXH -->
@@ -193,6 +201,10 @@
                     <span id="annual-npt-badge" class="text-xs text-slate-500">NPT tính 12/12 tháng</span>
                 </div>
                 <div class="flex flex-wrap gap-4 sm:gap-6 text-xs sm:text-sm">
+                    <div>
+                        <span class="text-slate-500">Tổng thu nhập năm:</span>
+                        <span id="annual-gross-val" class="font-bold text-blue-700 ml-1">360.000.000 đ</span>
+                    </div>
                     <div>
                         <span class="text-slate-500">Giảm trừ NPT năm:</span>
                         <span id="annual-npt-val" class="font-bold text-emerald-700 ml-1">74.400.000 đ</span>
@@ -560,6 +572,13 @@
             document.getElementById('gross-equiv-hint').innerText = grossMode === 'year'
                 ? `Bình quân: ${gross.toLocaleString('vi-VN')} đ/tháng (chia 12 tháng)`
                 : `Tương đương tổng năm: ${grossYear.toLocaleString('vi-VN')} đ/năm`;
+            const otherIncomeYear = parseCurrency(document.getElementById('other-income-input').value);
+            const otherIncomeMonth = Math.round(otherIncomeYear / 12);
+            const totalIncomeYear = grossYear + otherIncomeYear;
+            const totalIncomeMonth = gross + otherIncomeMonth;
+            document.getElementById('other-income-hint').innerText = otherIncomeYear > 0
+                ? `Cộng vào tổng thu nhập: +${otherIncomeMonth.toLocaleString('vi-VN')} đ/tháng (Tổng: ${totalIncomeYear.toLocaleString('vi-VN')} đ/năm)`
+                : `Cộng vào tổng thu nhập: 0 đ/tháng`;
             const bhxhSalary = parseCurrency(document.getElementById('bhxh-input').value);
 
             document.getElementById('npt-display').innerText = npt + " người";
@@ -614,10 +633,10 @@
             const anTrua = 730000;
             const tongGiamTru = giamTruBanThan + giamTruNpt + bhxhEmployee + anTrua + extraMonth;
 
-            const tntt = Math.max(0, gross - tongGiamTru);
+            const tntt = Math.max(0, totalIncomeMonth - tongGiamTru);
             const thue = Math.round(calcTaxTNCN(tntt));
-            const net = gross - bhxhEmployee - thue;
-            const effRate = gross > 0 ? ((thue / gross) * 100).toFixed(1) : 0;
+            const net = totalIncomeMonth - bhxhEmployee - thue;
+            const effRate = totalIncomeMonth > 0 ? ((thue / totalIncomeMonth) * 100).toFixed(1) : 0;
 
             // Update hint text under NPT card
             document.getElementById('npt-month-hint').innerText =
@@ -632,6 +651,7 @@
 
             // Update Annual Summary Strip
             const annualTax = thue * 12;
+            document.getElementById('annual-gross-val').innerText = totalIncomeYear.toLocaleString('vi-VN') + " đ";
             document.getElementById('annual-npt-val').innerText = giamTruNptNam.toLocaleString('vi-VN') + " đ";
             document.getElementById('annual-tax-val').innerText = annualTax.toLocaleString('vi-VN') + " đ";
             document.getElementById('annual-net-val').innerText = (net * 12).toLocaleString('vi-VN') + " đ";
