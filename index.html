@@ -50,7 +50,7 @@
         <div id="tab1-content" class="space-y-6">
             <!-- Top Controls Grid -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Control 1: Số NPT -->
+                <!-- Control 1: Số NPT & Số tháng tính trong năm -->
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
                     <div class="flex justify-between items-center mb-2">
                         <label class="text-sm font-bold text-slate-700">Số người phụ thuộc (NPT)</label>
@@ -61,7 +61,27 @@
                         <input type="number" id="npt-input" min="0" max="10" value="1" oninput="calculateAll()" class="w-full text-center font-bold text-xl py-2 bg-emerald-50 text-emerald-900 border border-emerald-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
                         <button onclick="adjustNpt(1)" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-lg flex items-center justify-center transition">+</button>
                     </div>
-                    <p class="text-xs text-slate-500 mt-2">Mỗi NPT được giảm trừ: <span class="font-bold text-emerald-600">6.200.000 đ/tháng</span></p>
+                    <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <label for="npt-months-select" class="text-xs font-semibold text-slate-600">Số tháng tính NPT / năm:</label>
+                        <select id="npt-months-select" onchange="calculateAll()" class="text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-300 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-emerald-500 outline-none cursor-pointer">
+                            <option value="1">1 tháng (T12)</option>
+                            <option value="2">2 tháng (T11–T12)</option>
+                            <option value="3">3 tháng (T10–T12)</option>
+                            <option value="4">4 tháng (T9–T12)</option>
+                            <option value="5">5 tháng (T8–T12)</option>
+                            <option value="6">6 tháng (T7–T12)</option>
+                            <option value="7">7 tháng (T6–T12)</option>
+                            <option value="8">8 tháng (T5–T12)</option>
+                            <option value="9">9 tháng (T4–T12)</option>
+                            <option value="10">10 tháng (T3–T12)</option>
+                            <option value="11">11 tháng (T2–T12)</option>
+                            <option value="12" selected>12 tháng (Cả năm)</option>
+                        </select>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">
+                        Mỗi NPT: <span class="font-bold text-emerald-600">6.200.000 đ/tháng</span>
+                        <span id="npt-month-hint" class="block text-[11px] text-slate-400 mt-0.5">Quy đổi bình quân năm: 6.200.000 đ/tháng (74.400.000 đ/năm)</span>
+                    </p>
                 </div>
 
                 <!-- Control 2: Lương Gross -->
@@ -115,6 +135,58 @@
                 </div>
             </div>
 
+            <!-- Annual Settlement Summary Strip -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-2.5 py-1 rounded-lg uppercase">Quyết toán năm (12 tháng)</span>
+                    <span id="annual-npt-badge" class="text-xs text-slate-500">NPT tính 12/12 tháng</span>
+                </div>
+                <div class="flex flex-wrap gap-4 sm:gap-6 text-xs sm:text-sm">
+                    <div>
+                        <span class="text-slate-500">Giảm trừ NPT năm:</span>
+                        <span id="annual-npt-val" class="font-bold text-emerald-700 ml-1">74.400.000 đ</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Tổng thuế năm:</span>
+                        <span id="annual-tax-val" class="font-bold text-rose-600 ml-1">6.204.000 đ</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Tổng Net năm:</span>
+                        <span id="annual-net-val" class="font-bold text-amber-700 ml-1">346.236.000 đ</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final Tax Payable Card -->
+            <div class="bg-white rounded-2xl shadow-sm border-2 border-indigo-200 p-5">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pb-3 border-b border-slate-100">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-receipt text-indigo-600"></i> Tính Số Thuế Cuối Cùng Phải Đóng (Quyết Toán Năm)
+                    </h3>
+                    <span class="text-[11px] text-slate-500">Số cuối cùng = Tổng thuế phải nộp cả năm - Thuế đã tạm nộp</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4 items-center">
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+                        <p class="text-[11px] font-semibold text-rose-700 uppercase">1. Tổng thuế năm phải nộp</p>
+                        <p id="settle-total-tax" class="text-lg font-extrabold text-rose-700 mt-1">6.204.000 đ</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="paid-tax-input" class="text-[11px] font-semibold text-slate-600 uppercase">2. Thuế đã tạm nộp</label>
+                            <button type="button" onclick="setPaidTax(0)" class="text-[10px] px-1.5 py-0.5 bg-slate-200 hover:bg-slate-300 rounded text-slate-700 font-semibold">0 đ</button>
+                        </div>
+                        <input type="text" id="paid-tax-input" value="0" onkeyup="formatCurrency(this); calculateAll()" class="w-full font-bold text-base py-1 px-2 bg-white text-slate-900 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div id="settle-final-box" class="md:col-span-2 rounded-xl p-3.5 border-2 bg-rose-50 border-rose-300 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                        <div>
+                            <p id="settle-final-label" class="text-xs font-bold uppercase text-rose-800">Số thuế cuối cùng còn phải đóng</p>
+                            <p id="settle-final-note" class="text-[11px] text-rose-600 mt-0.5">Cần nộp thêm khi quyết toán cuối năm</p>
+                        </div>
+                        <p id="settle-final-val" class="text-2xl font-extrabold text-rose-700">6.204.000 đ</p>
+                    </div>
+                </div>
+            </div>
+
             <!-- Detail Breakdown & Quick Table -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- Left: Breakdown Table -->
@@ -130,7 +202,7 @@
                             <span class="font-bold text-slate-900">15.500.000 đ</span>
                         </div>
                         <div class="flex justify-between items-center py-2 border-b border-slate-100 text-sm">
-                            <span class="text-slate-600">2. Giảm trừ người phụ thuộc (<span id="npt-count-lbl">1</span> người x 6,2tr):</span>
+                            <span class="text-slate-600">2. Giảm trừ người phụ thuộc (<span id="npt-count-lbl">1</span> người x 6,2tr x <span id="npt-months-lbl">12</span>/12 tháng):</span>
                             <span id="detail-npt-val" class="font-bold text-emerald-600">6.200.000 đ</span>
                         </div>
                         <div class="flex justify-between items-center py-2 border-b border-slate-100 text-sm">
@@ -157,6 +229,7 @@
                         <h3 class="font-bold text-slate-800 flex items-center gap-2">
                             <i class="fa-solid fa-table text-indigo-600"></i> Bảng Tra Thuế Theo Mức Lương & Số NPT
                         </h3>
+                        <span id="matrix-months-badge" class="text-[11px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">Tính NPT: 12/12 tháng</span>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-xs text-right">
@@ -344,6 +417,11 @@
             calculateAll();
         }
 
+        function setPaidTax(amount) {
+            document.getElementById('paid-tax-input').value = amount.toLocaleString('en-US');
+            calculateAll();
+        }
+
         function formatCurrency(input) {
             let val = input.value.replace(/[^0-9]/g, '');
             if (!val) val = '0';
@@ -367,18 +445,23 @@
 
         function calculateAll() {
             const npt = parseInt(document.getElementById('npt-input').value) || 0;
+            const nptMonths = Math.max(0, Math.min(12, parseInt(document.getElementById('npt-months-select').value) || 12));
             const gross = parseCurrency(document.getElementById('gross-input').value);
             const bhxhSalary = parseCurrency(document.getElementById('bhxh-input').value);
 
             document.getElementById('npt-display').innerText = npt + " người";
             document.getElementById('npt-count-lbl').innerText = npt;
+            document.getElementById('npt-months-lbl').innerText = nptMonths;
+            document.getElementById('matrix-months-badge').innerText = `Tính NPT: ${nptMonths}/12 tháng`;
+            document.getElementById('annual-npt-badge').innerText = `NPT tính ${nptMonths}/12 tháng`;
 
             const bhxhEmployee = Math.round(bhxhSalary * 0.105);
             document.getElementById('bhxh-amount').innerText = bhxhEmployee.toLocaleString('vi-VN') + " đ";
 
-            // Giảm trừ 2026: Bản thân 15.5tr, NPT 6.2tr, Ăn trưa 730k
+            // Giảm trừ 2026: Bản thân 15.5tr, NPT 6.2tr x (số tháng tính / 12), Ăn trưa 730k
             const giamTruBanThan = 15500000;
-            const giamTruNpt = npt * 6200000;
+            const giamTruNptNam = npt * 6200000 * nptMonths;
+            const giamTruNpt = Math.round(giamTruNptNam / 12);
             const anTrua = 730000;
             const tongGiamTru = giamTruBanThan + giamTruNpt + bhxhEmployee + anTrua;
 
@@ -387,21 +470,67 @@
             const net = gross - bhxhEmployee - thue;
             const effRate = gross > 0 ? ((thue / gross) * 100).toFixed(1) : 0;
 
-            // Update UI
+            // Update hint text under NPT card
+            document.getElementById('npt-month-hint').innerText =
+                `Quy đổi bình quân năm: ${giamTruNpt.toLocaleString('vi-VN')} đ/tháng (${giamTruNptNam.toLocaleString('vi-VN')} đ/năm)`;
+
+            // Update UI (Monthly KPIs)
             document.getElementById('kpi-giam-tru').innerText = (giamTruBanThan + giamTruNpt).toLocaleString('vi-VN') + " đ";
             document.getElementById('kpi-tntt').innerText = tntt.toLocaleString('vi-VN') + " đ";
             document.getElementById('kpi-thue').innerText = thue.toLocaleString('vi-VN') + " đ";
             document.getElementById('kpi-rate').innerText = "Thuế suất thực tế: " + effRate + "%";
             document.getElementById('kpi-net').innerText = net.toLocaleString('vi-VN') + " đ";
 
+            // Update Annual Summary Strip
+            const annualTax = thue * 12;
+            document.getElementById('annual-npt-val').innerText = giamTruNptNam.toLocaleString('vi-VN') + " đ";
+            document.getElementById('annual-tax-val').innerText = annualTax.toLocaleString('vi-VN') + " đ";
+            document.getElementById('annual-net-val').innerText = (net * 12).toLocaleString('vi-VN') + " đ";
+
+            // Update Final Tax Payable (Quyết toán năm)
+            const paidTax = parseCurrency(document.getElementById('paid-tax-input').value);
+            const finalDiff = annualTax - paidTax;
+            document.getElementById('settle-total-tax').innerText = annualTax.toLocaleString('vi-VN') + " đ";
+
+            const finalBox = document.getElementById('settle-final-box');
+            const finalLabel = document.getElementById('settle-final-label');
+            const finalNote = document.getElementById('settle-final-note');
+            const finalVal = document.getElementById('settle-final-val');
+
+            if (finalDiff > 0) {
+                finalBox.className = "md:col-span-2 rounded-xl p-3.5 border-2 bg-rose-50 border-rose-300 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2";
+                finalLabel.className = "text-xs font-bold uppercase text-rose-800";
+                finalLabel.innerText = "Số thuế cuối cùng còn phải đóng";
+                finalNote.className = "text-[11px] text-rose-600 mt-0.5";
+                finalNote.innerText = "Cần nộp thêm khi quyết toán cuối năm";
+                finalVal.className = "text-2xl font-extrabold text-rose-700";
+                finalVal.innerText = finalDiff.toLocaleString('vi-VN') + " đ";
+            } else if (finalDiff < 0) {
+                finalBox.className = "md:col-span-2 rounded-xl p-3.5 border-2 bg-emerald-50 border-emerald-300 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2";
+                finalLabel.className = "text-xs font-bold uppercase text-emerald-800";
+                finalLabel.innerText = "Số thuế nộp thừa (được hoàn lại)";
+                finalNote.className = "text-[11px] text-emerald-700 mt-0.5";
+                finalNote.innerText = "Có thể làm thủ tục hoàn thuế hoặc bù trừ";
+                finalVal.className = "text-2xl font-extrabold text-emerald-700";
+                finalVal.innerText = Math.abs(finalDiff).toLocaleString('vi-VN') + " đ";
+            } else {
+                finalBox.className = "md:col-span-2 rounded-xl p-3.5 border-2 bg-blue-50 border-blue-300 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2";
+                finalLabel.className = "text-xs font-bold uppercase text-blue-800";
+                finalLabel.innerText = "Đã nộp đủ thuế TNCN";
+                finalNote.className = "text-[11px] text-blue-600 mt-0.5";
+                finalNote.innerText = "Không phát sinh nộp thêm hoặc hoàn thuế";
+                finalVal.className = "text-2xl font-extrabold text-blue-700";
+                finalVal.innerText = "0 đ";
+            }
+
             document.getElementById('detail-npt-val').innerText = giamTruNpt.toLocaleString('vi-VN') + " đ";
             document.getElementById('detail-bhxh-val').innerText = bhxhEmployee.toLocaleString('vi-VN') + " đ";
             document.getElementById('detail-total-giamtru').innerText = tongGiamTru.toLocaleString('vi-VN') + " đ";
 
-            renderMatrix();
+            renderMatrix(nptMonths);
         }
 
-        function renderMatrix() {
+        function renderMatrix(nptMonths = 12) {
             const levels = [20000000, 25000000, 30000000, 40000000, 50000000, 60000000, 80000000, 100000000];
             const tbody = document.getElementById('matrix-tbody');
             tbody.innerHTML = '';
@@ -411,7 +540,8 @@
                 tr.className = "hover:bg-slate-50 transition";
                 let html = `<td class="py-2.5 px-3 text-left font-bold text-slate-900">${(lvl/1000000)} triệu</td>`;
                 for (let n = 0; n <= 3; n++) {
-                    const gt = 15500000 + n * 6200000 + 630000 + 730000;
+                    const giamTruNpt = Math.round((n * 6200000 * nptMonths) / 12);
+                    const gt = 15500000 + giamTruNpt + 630000 + 730000;
                     const tntt = Math.max(0, lvl - gt);
                     const tax = Math.round(calcTaxTNCN(tntt));
                     const isZero = tax === 0;
