@@ -84,20 +84,24 @@
                     </p>
                 </div>
 
-                <!-- Control 2: Lương Gross -->
+                <!-- Control 2: Lương Gross (Theo tháng hoặc Tổng thu nhập năm) -->
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                    <div class="flex justify-between items-center mb-2">
-                        <label class="text-sm font-bold text-slate-700">Thu nhập Lương Gross / tháng</label>
-                        <span class="text-xs text-slate-400">VNĐ</span>
+                    <div class="flex justify-between items-center mb-2 gap-2">
+                        <label id="gross-label" class="text-sm font-bold text-slate-700">Thu nhập Lương Gross / tháng</label>
+                        <div class="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px] font-bold">
+                            <button type="button" id="gross-mode-month" onclick="setGrossMode('month')" class="px-2 py-0.5 rounded-md bg-blue-600 text-white shadow-sm transition">Tháng</button>
+                            <button type="button" id="gross-mode-year" onclick="setGrossMode('year')" class="px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 transition">Tổng năm</button>
+                        </div>
                     </div>
                     <input type="text" id="gross-input" value="30,000,000" onkeyup="formatCurrency(this); calculateAll()" class="w-full font-bold text-xl py-2 px-3 bg-blue-50 text-blue-900 border border-blue-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
-                    <div class="flex gap-2 mt-2">
-                        <button onclick="setGross(25000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">25tr</button>
-                        <button onclick="setGross(35000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">35tr</button>
-                        <button onclick="setGross(50000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">50tr</button>
-                        <button onclick="setGross(80000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">80tr</button>
-                        <button onclick="setGross(100000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">100tr</button>
+                    <div id="gross-presets" class="flex flex-wrap gap-2 mt-2">
+                        <button type="button" onclick="setGross(25000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">25tr</button>
+                        <button type="button" onclick="setGross(35000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">35tr</button>
+                        <button type="button" onclick="setGross(50000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">50tr</button>
+                        <button type="button" onclick="setGross(80000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">80tr</button>
+                        <button type="button" onclick="setGross(100000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">100tr</button>
                     </div>
+                    <p id="gross-equiv-hint" class="text-[11px] text-slate-400 mt-1.5">Tương đương tổng năm: 360.000.000 đ/năm</p>
                 </div>
 
                 <!-- Control 3: Mức đóng BHXH -->
@@ -475,6 +479,47 @@
             calculateAll();
         }
 
+        let grossMode = 'month'; // 'month' | 'year'
+
+        function setGrossMode(mode) {
+            if (mode === grossMode) return;
+            const input = document.getElementById('gross-input');
+            const currentVal = parseCurrency(input.value);
+            const newVal = mode === 'year' ? currentVal * 12 : Math.round(currentVal / 12);
+            grossMode = mode;
+            input.value = newVal.toLocaleString('en-US');
+
+            const btnMonth = document.getElementById('gross-mode-month');
+            const btnYear = document.getElementById('gross-mode-year');
+            const label = document.getElementById('gross-label');
+            const presets = document.getElementById('gross-presets');
+
+            if (mode === 'year') {
+                btnYear.className = "px-2 py-0.5 rounded-md bg-blue-600 text-white shadow-sm transition";
+                btnMonth.className = "px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 transition";
+                label.innerText = "Tổng thu nhập Gross / năm";
+                presets.innerHTML = `
+                    <button type="button" onclick="setGross(300000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">300tr</button>
+                    <button type="button" onclick="setGross(420000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">420tr</button>
+                    <button type="button" onclick="setGross(600000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">600tr</button>
+                    <button type="button" onclick="setGross(960000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">960tr</button>
+                    <button type="button" onclick="setGross(1200000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">1.2 tỷ</button>
+                `;
+            } else {
+                btnMonth.className = "px-2 py-0.5 rounded-md bg-blue-600 text-white shadow-sm transition";
+                btnYear.className = "px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 transition";
+                label.innerText = "Thu nhập Lương Gross / tháng";
+                presets.innerHTML = `
+                    <button type="button" onclick="setGross(25000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">25tr</button>
+                    <button type="button" onclick="setGross(35000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">35tr</button>
+                    <button type="button" onclick="setGross(50000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">50tr</button>
+                    <button type="button" onclick="setGross(80000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">80tr</button>
+                    <button type="button" onclick="setGross(100000000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">100tr</button>
+                `;
+            }
+            calculateAll();
+        }
+
         function setGross(amount) {
             document.getElementById('gross-input').value = amount.toLocaleString('en-US');
             calculateAll();
@@ -509,7 +554,12 @@
         function calculateAll() {
             const npt = parseInt(document.getElementById('npt-input').value) || 0;
             const nptMonths = Math.max(0, Math.min(12, parseInt(document.getElementById('npt-months-select').value) || 12));
-            const gross = parseCurrency(document.getElementById('gross-input').value);
+            const rawGross = parseCurrency(document.getElementById('gross-input').value);
+            const gross = grossMode === 'year' ? Math.round(rawGross / 12) : rawGross;
+            const grossYear = grossMode === 'year' ? rawGross : rawGross * 12;
+            document.getElementById('gross-equiv-hint').innerText = grossMode === 'year'
+                ? `Bình quân: ${gross.toLocaleString('vi-VN')} đ/tháng (chia 12 tháng)`
+                : `Tương đương tổng năm: ${grossYear.toLocaleString('vi-VN')} đ/năm`;
             const bhxhSalary = parseCurrency(document.getElementById('bhxh-input').value);
 
             document.getElementById('npt-display').innerText = npt + " người";
